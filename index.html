@@ -142,8 +142,10 @@ const grads=[
 async function getTrackMedia(term){
   if(mediaCache[term]) return mediaCache[term];
   const fallback={img:`https://ui-avatars.com/api/?name=${encodeURIComponent(term)}&background=1db954&color=000&bold=true&size=256`,preview:""};
+  const isAlbum = /soundtrack|album/i.test(term);
+  const query = /dhurandhar/i.test(term) ? "Dhurandhar Shashwat Sachdev" : term;
   try{
-    const res=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=1`);
+    const res=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${isAlbum?"album":"song"}&country=IN&limit=1`);
     const json=await res.json();
     if(json.results&&json.results[0]){
       const r=json.results[0];
