@@ -155,16 +155,18 @@ async function getTrackMedia(term){
   }catch(e){}
   mediaCache[term]=fallback; return fallback;
 }
-async function playPreview(label,searchTerm){
+async function playPreview(label,searchTerm,directMp3){
   document.getElementById('nowPlayingPill').textContent=`ılılı ${label}`;
-  const media=await getTrackMedia(searchTerm);
+  const localMap = {"yeda yung":"/music/yeda_yung.mp3","hood talk":"/music/hood_talk.mp3"};
+  const matchedLocal = directMp3 || Object.entries(localMap).find(([k])=>(`${label} ${searchTerm}`).toLowerCase().includes(k))?.[1];
+  const src = matchedLocal ? new URL(matchedLocal, location.origin).href : (await getTrackMedia(searchTerm)).preview;
   const audio=document.getElementById('bgAudio');
-  if(media.preview&&audio.src!==media.preview){
-    audio.src=media.preview; audio.loop=true; audio.muted=audioMuted;
+  if(src&&audio.src!==src){
+    audio.src=src; audio.loop=true; audio.muted=audioMuted;
     audio.play().then(()=>{document.getElementById('audioBtn').textContent=audioMuted?'🔇':'🔊';}).catch(()=>{});
   }
 }
-function playNextViralTrack(){const t=viralTracks[viralIdx%viralTracks.length];viralIdx++;playPreview(t.label,t.term);}
+function playNextViralTrack(){const t=viralTracks[viralIdx%viralTracks.length];viralIdx++;playPreview(t.label,t.term,t.mp3);}
 function toggleAudio(){
   const audio=document.getElementById('bgAudio'); audioMuted=!audioMuted; audio.muted=audioMuted;
   if(!audioMuted&&audio.paused&&audio.src) audio.play().catch(()=>{});
