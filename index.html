@@ -145,7 +145,7 @@ async function getTrackMedia(term){
   const isAlbum = /soundtrack|album/i.test(term);
   const query = /dhurandhar/i.test(term) ? "Dhurandhar Shashwat Sachdev" : term;
   try{
-    const cleanTerm = /aari/i.test(term) ? "Aari Aari Shashwat Sachdev" : term;
+    const cleanTerm = /aari/i.test(term) ? "Aari Aari" : term;
     const res=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&entity=song&country=IN&limit=1`);
     const json=await res.json();
     if(json.results&&json.results[0]){
@@ -238,7 +238,9 @@ async function renderSlide(){
     const artists=data.topArtists||[];
     const cur=artists[artistCardIdx]||{artist_name:'Shashwat Sachdev',top_fan_pct:'9%',global_fan_rank:'78,90,215',minutes_listened:188};
     const m=await getTrackMedia(`${cur.artist_name} hits`);
-    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name}`,`${cur.artist_name} top song`);
+    const artistSong = (data.topSongs||[]).find(s=>(s.artist||"").toLowerCase().includes((cur.artist_name||"").toLowerCase()));
+    const songQuery = artistSong ? `${artistSong.song} ${cur.artist_name}` : cur.artist_name;
+    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name}${artistSong?" ("+artistSong.song+")":""}`, songQuery);
     body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${m.img}" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.topArtists; renderTable(artists);
   } else if(slideIdx===9){
