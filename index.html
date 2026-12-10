@@ -139,6 +139,25 @@ const grads=[
   "radial-gradient(circle at 50% 20%,#ec4899 0%,#6366f1 45%,#09090b 100%)",
   "linear-gradient(160deg,#1db954 0%,#0f172a 55%,#000 100%)"
 ];
+const artistPhotoCache = {};
+async function getArtistPhoto(artistName) {
+  const key = (artistName || '').trim().toLowerCase();
+  if (artistPhotoCache[key]) return artistPhotoCache[key];
+  const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(artistName)}&background=1db954&color=000&bold=true&size=256`;
+  try {
+    const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://api.deezer.com/search/artist?q=' + artistName + '&limit=3')}`);
+    const json = await res.json();
+    const match = (json.data || []).find(a => (a.name || '').toLowerCase().includes(key)) || (json.data || [])[0];
+    if (match && (match.picture_big || match.picture_medium)) {
+      artistPhotoCache[key] = match.picture_big || match.picture_medium;
+      return artistPhotoCache[key];
+    }
+  } catch (e) {}
+  // Fallback to iTunes artist query if Deezer proxy is slow
+  const m = await getTrackMedia(`${artistName} hits`, artistName);
+  artistPhotoCache[key] = m.img || fallback;
+  return artistPhotoCache[key];
+}
 async function getTrackMedia(term){
   if(mediaCache[term]) return mediaCache[term];
   const fallback={img:`https://ui-avatars.com/api/?name=${encodeURIComponent(term)}&background=1db954&color=000&bold=true&size=256`,preview:""};
@@ -236,23 +255,22 @@ async function renderSlide(){
     sqlBox.textContent=data.sqlQueries.topSongs; renderTable(data.topSongs);
   } else if(slideIdx===8){
     const artists=data.topArtists||[];
-    const cur=artists[artistCardIdx]||{artist_name:'Shashwat Sachdev',top_fan_pct:'9%',global_fan_rank:'78,90,215',minutes_listened:188};
-    const artistTrackMap = {
-      'shashwat sachdev': { song: 'Dhurandhar - Title Track', query: 'Dhurandhar Shashwat Sachdev' },
-      'kishore kumar': { song: 'O Mere Dil Ke Chain', query: 'O Mere Dil Ke Chain Kishore Kumar' },
-      'yo yo honey singh': { song: 'Millionaire', query: 'Millionaire Yo Yo Honey Singh' },
-      'sukhwinder singh': { song: 'Chaiyya Chaiyya', query: 'Chaiyya Chaiyya Sukhwinder Singh' },
-      'jasmine sandlas': { song: 'Illegal Weapon', query: 'Illegal Weapon Jasmine Sandlas' },
-      'mitta ror': { song: 'Sheesha', query: 'Sheesha Mitta Ror' },
-      'swara verma': { song: 'Ishq Jalakar - Karvaan', query: 'Ishq Jalakar Karvaan Shashwat Sachdev' },
-      'hanumankind': { song: 'Run Down The City', query: 'Run Down The City Hanumankind' },
-      'bombay rockers': { song: 'Ari Ari', query: 'Ari Ari Bombay Rockers' }
+    const cur=artists[artistCardIdx]||{artist_name:'Shashwat Sachdev',top_fan_pct:'9%',global_fan_rank:'78,90,215',minutes_listened:152};
+    const artistAudioMap = {
+      'shashwat sachdev': { song: 'Dhurandhar - Title Track', query: 'Dhurandhar Shashwat Sachdev', matchArtist: 'Shashwat Sachdev' },
+      'yo yo honey singh': { song: 'Millionaire', query: 'Millionaire Yo Yo Honey Singh', matchArtist: 'Yo Yo Honey Singh' },
+      'mitta ror': { song: 'Sheesha', query: 'Sheesha Mitta Ror', matchArtist: 'Mitta Ror' },
+      'bombay rockers': { song: 'Ari Ari', query: 'Ari Ari Bombay Rockers', matchArtist: 'Bombay Rockers' },
+      'hanumankind': { song: 'Big Dawgs', query: 'Big Dawgs Hanumankind', matchArtist: 'Hanumankind' },
+      'kishore kumar': { song: 'O Mere Dil Ke Chain', query: 'O Mere Dil Ke Chain Kishore Kumar', matchArtist: 'Kishore Kumar' },
+      'sukhwinder singh': { song: 'Chaiyya Chaiyya', query: 'Chaiyya Chaiyya Sukhwinder Singh', matchArtist: 'Sukhwinder Singh' },
+      'jasmine sandlas': { song: 'Illegal Weapon', query: 'Illegal Weapon Jasmine Sandlas', matchArtist: 'Jasmine Sandlas' }
     };
     const key = (cur.artist_name||'').trim().toLowerCase();
-    const mapped = artistTrackMap[key] || { song: cur.artist_name, query: cur.artist_name };
-    const m = await getTrackMedia(mapped.query);
-    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name} (${mapped.song})`, mapped.query);
-    body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${m.img}" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
+    const audioInfo = artistAudioMap[key] || { song: cur.artist_name, query: cur.artist_name, matchArtist: cur.artist_name };
+    const artistImg = await getArtistPhoto(cur.artist_name);
+    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name} (${audioInfo.song})`, audioInfo.query, "", audioInfo.matchArtist);
+    body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${artistImg}" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.topArtists; renderTable(artists);
   } else if(slideIdx===9){
     playPreview('Rasputin (Megamix) • Boney M.','Rasputin Boney M');
