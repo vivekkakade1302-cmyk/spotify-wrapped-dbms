@@ -238,9 +238,28 @@ async function renderSlide(){
     sqlBox.textContent=data.sqlQueries.topGenres; renderTable(data.topGenres);
   } else if(slideIdx===5){
     const songs=data.topSongs||[];
-    const medias=await Promise.all(songs.map(s=>getTrackMedia(`${s.song} ${s.artist}`)));
-    if(songs[0]) playPreview(`${songs[0].song} • ${songs[0].artist}`,`${songs[0].song} ${songs[0].artist}`);
-    body.innerHTML=`<div class="sub">Your top songs (tap any song to play)</div><div class="rank-list">${songs.map((s,i)=>`<div class="rank-item" onclick="playPreview('${s.song} • ${s.artist}','${s.song} ${s.artist}')"><div class="rank-left"><span class="rank-num">${i+1}</span><img class="song-thumb" src="${medias[i].img}"/><div style="min-width:0;"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.song}</div><div style="font-size:11px;opacity:.75;">${s.artist}</div></div></div><span style="font-size:11px;opacity:.85;">${s.plays}x</span></div>`).join('')}</div>`;
+    const songOverrides = {
+      'millionaire': {
+        img: 'https://cdn-images.dzcdn.net/images/cover/3db4fa323683ca7ad1289891962db565/250x250-000000-80-0-0.jpg',
+        audioQuery: 'Payal Yo Yo Honey Singh',
+        localFile: 'millionaire.mp3'
+      }
+    };
+    const getSongCfg = (s) => songOverrides[(s.song||'').trim().toLowerCase()] || null;
+    const medias=await Promise.all(songs.map(async s => {
+      const ov = getSongCfg(s);
+      if (ov && ov.img) return { img: ov.img };
+      return getTrackMedia(`${s.song} ${s.artist}`);
+    }));
+    const playSongRow = (s) => {
+      const ov = getSongCfg(s);
+      const q = ov ? ov.audioQuery : `${s.song} ${s.artist}`;
+      const f = ov ? ov.localFile : '';
+      playPreview(`${s.song} • ${s.artist}`, q, f);
+    };
+    window._playTopSongIdx = (idx) => { if (songs[idx]) playSongRow(songs[idx]); };
+    if(songs[0]) playSongRow(songs[0]);
+    body.innerHTML=`<div class="sub">Your top songs (tap any song to play)</div><div class="rank-list">${songs.map((s,i)=>`<div class="rank-item" onclick="window._playTopSongIdx(${i})"><div class="rank-left"><span class="rank-num">${i+1}</span><img class="song-thumb" src="${medias[i].img}"/><div style="min-width:0;"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.song}</div><div style="font-size:11px;opacity:.75;">${s.artist}</div></div></div><span style="font-size:11px;opacity:.85;">${s.plays}x</span></div>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.topSongs; renderTable(songs);
   } else if(slideIdx===6){
     const alb=data.topAlbum||{top_album:'Kishore Da Retro Remix',artist_name:'Kalyanji-Anandji',minutes_listened:19};
