@@ -145,7 +145,8 @@ async function getTrackMedia(term){
   const isAlbum = /soundtrack|album/i.test(term);
   const query = /dhurandhar/i.test(term) ? "Dhurandhar Shashwat Sachdev" : term;
   try{
-    const res=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${isAlbum?"album":"song"}&country=IN&limit=1`);
+    const cleanTerm = /aari/i.test(term) ? "Aari Aari Shashwat Sachdev" : term;
+    const res=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&entity=song&country=IN&limit=1`);
     const json=await res.json();
     if(json.results&&json.results[0]){
       const r=json.results[0];
