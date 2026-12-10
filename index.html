@@ -330,7 +330,7 @@ async function renderSlide(){
     playPreview(`${cur.play_year} • ${cur.title} (${cur.artist_name})`,`${cur.title} ${cur.artist_name}`);
     body.innerHTML=`<div style="text-align:center;" class="sub">Your Time Machine</div><div style="text-align:center;font-size:44px;color:#c4b5fd;" class="big-num">${cur.play_year}</div><img src="${m.img}" style="width:140px;height:140px;border-radius:16px;margin:0 auto;object-fit:cover;"/><div style="text-align:center;" class="sub">You got attached to <b>${cur.title}</b> by <b>${cur.artist_name}</b> (${cur.plays} plays).</div><div class="artist-pills">${tm.map((y,idx)=>`<button class="${idx===timeYearIdx?'active':''}" onclick="timeYearIdx=${idx};renderSlide()">${y.play_year}</button>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.timeMachine; renderTable(tm);
-  } else {
+  } else if(slideIdx===12){
     playNextViralTrack();
     body.innerHTML=`<div style="font-weight:900;font-size:21px;">MY 2026 WRAPPED</div><div class="summary-grid"><div class="stat-box"><div class="stat-label">Minutes Listened</div><div class="stat-val">${Number(data.summary?.minutes_listened||1074).toLocaleString()}</div></div><div class="stat-box"><div class="stat-label">Listening Age</div><div class="stat-val">${data.age?.listening_age||24}</div></div><div class="stat-box"><div class="stat-label">Top Genre</div><div class="stat-val">${data.topGenres?.[0]?.genre_name||'Hindi Pop'}</div></div><div class="stat-box"><div class="stat-label">Top Artist</div><div class="stat-val">${data.topArtists?.[0]?.artist_name||'Shashwat Sachdev'}</div></div></div><div class="stat-box"><div class="stat-label">Top Song</div><div class="stat-val">${data.topSongs?.[0]?.song||'Sheesha'} (${data.topSongs?.[0]?.plays||11} plays)</div></div><div class="stat-box"><div class="stat-label">Top Album & Sound Status</div><div class="stat-val">${data.topAlbum?.top_album||'Kishore Da Retro Remix'} • It's Complicated</div></div>`;
     sqlBox.textContent=data.sqlQueries.summary; renderTable(data.topSongs);
@@ -353,7 +353,7 @@ async function renderSlide(){
   }
 }
 function nextSlide(){slideIdx=(slideIdx+1)%14;renderSlide();}
-function prevSlide(){slideIdx=(slideIdx-1+12)%14;renderSlide();}
+function prevSlide(){slideIdx=(slideIdx-1+14)%14;renderSlide();}
 async function loadWrapped(){
   const id=document.getElementById('userSelect').value;
   try{
