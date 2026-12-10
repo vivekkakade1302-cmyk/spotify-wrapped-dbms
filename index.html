@@ -237,10 +237,21 @@ async function renderSlide(){
   } else if(slideIdx===8){
     const artists=data.topArtists||[];
     const cur=artists[artistCardIdx]||{artist_name:'Shashwat Sachdev',top_fan_pct:'9%',global_fan_rank:'78,90,215',minutes_listened:188};
-    const m=await getTrackMedia(`${cur.artist_name} hits`);
-    const artistSong = (data.topSongs||[]).find(s=>(s.artist||"").toLowerCase().includes((cur.artist_name||"").toLowerCase()));
-    const songQuery = artistSong ? `${artistSong.song} ${cur.artist_name}` : cur.artist_name;
-    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name}${artistSong?" ("+artistSong.song+")":""}`, songQuery);
+    const artistTrackMap = {
+      'shashwat sachdev': { song: 'Dhurandhar - Title Track', query: 'Dhurandhar Shashwat Sachdev' },
+      'kishore kumar': { song: 'O Mere Dil Ke Chain', query: 'O Mere Dil Ke Chain Kishore Kumar' },
+      'yo yo honey singh': { song: 'Millionaire', query: 'Millionaire Yo Yo Honey Singh' },
+      'sukhwinder singh': { song: 'Chaiyya Chaiyya', query: 'Chaiyya Chaiyya Sukhwinder Singh' },
+      'jasmine sandlas': { song: 'Illegal Weapon', query: 'Illegal Weapon Jasmine Sandlas' },
+      'mitta ror': { song: 'Sheesha', query: 'Sheesha Mitta Ror' },
+      'swara verma': { song: 'Ishq Jalakar - Karvaan', query: 'Ishq Jalakar Karvaan Shashwat Sachdev' },
+      'hanumankind': { song: 'Run Down The City', query: 'Run Down The City Hanumankind' },
+      'bombay rockers': { song: 'Ari Ari', query: 'Ari Ari Bombay Rockers' }
+    };
+    const key = (cur.artist_name||'').trim().toLowerCase();
+    const mapped = artistTrackMap[key] || { song: cur.artist_name, query: cur.artist_name };
+    const m = await getTrackMedia(mapped.query);
+    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name} (${mapped.song})`, mapped.query);
     body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${m.img}" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.topArtists; renderTable(artists);
   } else if(slideIdx===9){
