@@ -257,7 +257,7 @@ async function renderSlide(){
     const artists=data.topArtists||[];
     const cur=artists[artistCardIdx]||{artist_name:'Shashwat Sachdev',top_fan_pct:'9%',global_fan_rank:'78,90,215',minutes_listened:152};
     const artistAudioMap = {
-      'shashwat sachdev': { song: 'Dhurandhar - Title Track', query: 'Dhurandhar Shashwat Sachdev', imgQuery: 'Dhurandhar Shashwat Sachdev', matchArtist: 'Shashwat Sachdev', photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Shashwat_on_guitar.jpg/440px-Shashwat_on_guitar.jpg' },
+      'shashwat sachdev': { song: 'Dhurandhar - Title Track', query: 'Dhurandhar Shashwat Sachdev', imgQuery: 'Dhurandhar Shashwat Sachdev', matchArtist: 'Shashwat Sachdev', wikiTitle: 'Shashwat_Sachdev' },
       'yo yo honey singh': { song: 'Millionaire', query: 'Millionaire Glory Yo Yo Honey Singh', imgQuery: 'Millionaire Glory Yo Yo Honey Singh', matchArtist: 'Yo Yo Honey Singh' },
       'mitta ror': { song: 'Sheesha', query: 'Sheesha Mitta Ror', imgQuery: 'Sheesha Mitta Ror', matchArtist: 'Mitta Ror' },
       'bombay rockers': { song: 'Ari Ari', query: 'Ari Ari Bombay Rockers', imgQuery: 'Ari Ari Bombay Rockers', matchArtist: 'Bombay Rockers' },
@@ -269,8 +269,18 @@ async function renderSlide(){
     const key = (cur.artist_name||'').trim().toLowerCase();
     const audioInfo = artistAudioMap[key] || { song: cur.artist_name, query: cur.artist_name, imgQuery: cur.artist_name, matchArtist: cur.artist_name };
     const m = await getTrackMedia(audioInfo.imgQuery, audioInfo.matchArtist);
+    let avatarSrc = m.img;
+    if (audioInfo.wikiTitle) {
+      try {
+        const wr = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${audioInfo.wikiTitle}`);
+        if (wr.ok) {
+          const wd = await wr.json();
+          if (wd.thumbnail && wd.thumbnail.source) avatarSrc = wd.thumbnail.source;
+        }
+      } catch(e) {}
+    }
     playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name} (${audioInfo.song})`, audioInfo.query, "", audioInfo.matchArtist);
-    body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${audioInfo.photo || m.img}" onerror="this.onerror=null;this.src='${m.img}'" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
+    body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${avatarSrc}" onerror="this.onerror=null;this.src='${m.img}'" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.topArtists; renderTable(artists);
   } else if(slideIdx===9){
     playPreview('Rasputin (Megamix) • Boney M.','Rasputin Boney M');
