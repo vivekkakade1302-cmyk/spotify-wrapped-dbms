@@ -242,7 +242,7 @@ async function renderSlide(){
       'millionaire': {
         img: 'https://cdn-images.dzcdn.net/images/cover/3db4fa323683ca7ad1289891962db565/250x250-000000-80-0-0.jpg',
         audioQuery: 'Payal Yo Yo Honey Singh',
-        localFile: ''
+        localFile: '/millionaire.mp3'
       }
     };
     const getSongCfg = (s) => songOverrides[(s.song||'').trim().toLowerCase()] || null;
@@ -298,7 +298,7 @@ async function renderSlide(){
         }
       } catch(e) {}
     }
-    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name} (${audioInfo.song})`, audioInfo.query, "", audioInfo.matchArtist);
+    playPreview(`#${artistCardIdx+1} Top Artist • ${cur.artist_name} (${audioInfo.song})`, audioInfo.query, key === 'yo yo honey singh' ? '/millionaire.mp3' : "", audioInfo.matchArtist);
     body.innerHTML=`<div style="text-align:center;font-weight:800;font-size:13px;">#${artistCardIdx+1} TOP ARTIST CARD</div><div class="artist-card"><div class="artist-stripe">2026 WRAPPED • #${artistCardIdx+1}</div><img class="artist-avatar" src="${avatarSrc}" onerror="this.onerror=null;this.src='${m.img}'" alt="${cur.artist_name}" /><div style="font-size:28px;font-weight:900;line-height:1.05;padding-right:26px;">${cur.artist_name}</div><div style="font-size:12px;opacity:.8;margin-top:4px;">${cur.minutes_listened} minutes listened</div><div class="fan-stats"><div><div class="stat-label">TOP FAN %</div><div style="font-size:18px;font-weight:900;">${cur.top_fan_pct||'10%'}</div></div><div><div class="stat-label">GLOBAL FAN #</div><div style="font-size:18px;font-weight:900;">${cur.global_fan_rank||'78,90,215'}</div></div></div></div><div class="artist-pills">${artists.map((a,idx)=>`<button class="${idx===artistCardIdx?'active':''}" onclick="artistCardIdx=${idx};renderSlide()">#${idx+1}</button>`).join('')}</div>`;
     sqlBox.textContent=data.sqlQueries.topArtists; renderTable(artists);
   } else if(slideIdx===9){
