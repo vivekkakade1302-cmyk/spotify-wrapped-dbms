@@ -213,6 +213,7 @@ async function renderSlide(){
   document.getElementById('slideQueryTitle').textContent=`Tab ${slideIdx+1} / 14`;
   const body=document.getElementById('slideContent'), sqlBox=document.getElementById('activeSql');
   if(slideIdx===0){
+    playPreview('Meri Chai Ki Tapri Pe • Samay Raina', 'Meri Chai Ki Tapri Pe', '/chai-ki-tapri.mp3');
     let samayImg = 'https://placehold.co/240x240/18181b/facc15?text=Samay+Raina';
     try {
       const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/Samay_Raina');
@@ -335,6 +336,7 @@ async function renderSlide(){
     body.innerHTML=`<div style="font-weight:900;font-size:21px;">MY 2026 WRAPPED</div><div class="summary-grid"><div class="stat-box"><div class="stat-label">Minutes Listened</div><div class="stat-val">${Number(data.summary?.minutes_listened||1074).toLocaleString()}</div></div><div class="stat-box"><div class="stat-label">Listening Age</div><div class="stat-val">${data.age?.listening_age||24}</div></div><div class="stat-box"><div class="stat-label">Top Genre</div><div class="stat-val">${data.topGenres?.[0]?.genre_name||'Hindi Pop'}</div></div><div class="stat-box"><div class="stat-label">Top Artist</div><div class="stat-val">${data.topArtists?.[0]?.artist_name||'Shashwat Sachdev'}</div></div></div><div class="stat-box"><div class="stat-label">Top Song</div><div class="stat-val">${data.topSongs?.[0]?.song||'Sheesha'} (${data.topSongs?.[0]?.plays||11} plays)</div></div><div class="stat-box"><div class="stat-label">Top Album & Sound Status</div><div class="stat-val">${data.topAlbum?.top_album||'Kishore Da Retro Remix'} • It's Complicated</div></div>`;
     sqlBox.textContent=data.sqlQueries.summary; renderTable(data.topSongs);
   } else {
+    playPreview('Meri Chai Ki Tapri Pe • Samay Raina', 'Meri Chai Ki Tapri Pe', '/chai-ki-tapri.mp3');
     body.innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 4px;">
       <img src="1000397425.jpeg" alt="Samay Raina" style="width:130px;height:130px;border-radius:50%;object-fit:cover;object-position:center 20%;border:3px solid #ef4444;box-shadow:0 12px 32px rgba(239,68,68,0.45);background:#450a0a;"/>
       <div class="big-num" style="font-size:29px;line-height:1.1;">Thank You!</div>
@@ -344,7 +346,7 @@ async function renderSlide(){
         <div style="font-size:15px;font-weight:900;color:#1DB954;">Peace out. ✌️</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px;">
-        <button onclick="playPreview('Millionaire • Yo Yo Honey Singh','Millionaire Yo Yo Honey Singh','/millionaire.mp3')" style="padding:12px 10px;border:none;border-radius:14px;background:#1DB954;color:#000;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 20px rgba(29,185,84,0.3);">Let's Go! 🎉</button>
+        <button onclick="playPreview('Meri Chai Ki Tapri Pe • Samay Raina','Meri Chai Ki Tapri Pe','/chai-ki-tapri.mp3')" style="padding:12px 10px;border:none;border-radius:14px;background:#1DB954;color:#000;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 20px rgba(29,185,84,0.3);">Let's Go! 🎉</button>
         <button onclick="slideIdx=0;renderSlide();" style="padding:12px 10px;border:1px solid rgba(255,255,255,0.2);border-radius:14px;background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:12px;cursor:pointer;">↻ Replay</button>
       </div>
     </div>`;
